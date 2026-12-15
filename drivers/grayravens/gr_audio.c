@@ -131,7 +131,8 @@ static void gr_audio_latency_update(bool enabled)
 		return;
 
 	cpu_latency_qos_update_request(&gr_audio_latency,
-			enabled ? (s32)gr_audio_latency_us : PM_QOS_DEFAULT_VALUE);
+			(enabled && gr_audio_latency_us) ?
+			(s32)gr_audio_latency_us : PM_QOS_DEFAULT_VALUE);
 }
 
 static ssize_t enable_show(struct kobject *kobj, struct kobj_attribute *attr,
