@@ -36,12 +36,13 @@ config GRAYRAVENS_TOUCH_BOOST
 	  a continuous drag keeps it raised without any extra work.
 
 config GRAYRAVENS_RECLAIM_TUNE
-	bool "Reclaim tuning (kswapd affinity, swappiness)"
+	bool "Reclaim tuning (swappiness)"
 	depends on SWAP
 	default y
 	help
-	  Keep kswapd0 on a prime core so reclaim does not queue behind little
-	  core scheduling, and lower vm.swappiness to 30.
+	  Set the default vm.swappiness to 40.  kswapd remains under normal
+	  scheduler placement so memory reclaim is not pinned to a prime core
+	  and does not add avoidable heat or power use under pressure.
 
 config GRAYRAVENS_SCREEN_CLAMP
 	bool "Cap CPU frequency while the screen is off"

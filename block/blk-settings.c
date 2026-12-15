@@ -375,11 +375,11 @@ EXPORT_SYMBOL(blk_queue_alignment_offset);
 void blk_queue_update_readahead(struct request_queue *q)
 {
 	/*
-	 * For read-ahead of large files to be effective, we need to read ahead
-	 * at least twice the optimal I/O size.
+	 * Suigetsu daily: keep the generic read-ahead default bounded at
+	 * 128 KiB.  io_opt still describes the device's preferred I/O size,
+	 * but must not raise readahead and increase pressure/read amplification.
 	 */
-	q->backing_dev_info->ra_pages =
-		max(queue_io_opt(q) * 2 / PAGE_SIZE, VM_READAHEAD_PAGES);
+	q->backing_dev_info->ra_pages = VM_READAHEAD_PAGES;
 	q->backing_dev_info->io_pages =
 		queue_max_sectors(q) >> (PAGE_SHIFT - 9);
 }
@@ -463,8 +463,8 @@ EXPORT_SYMBOL(blk_limits_io_opt);
 void blk_queue_io_opt(struct request_queue *q, unsigned int opt)
 {
 	blk_limits_io_opt(&q->limits, opt);
-	q->backing_dev_info->ra_pages =
-		max(queue_io_opt(q) * 2 / PAGE_SIZE, VM_READAHEAD_PAGES);
+	/* Keep the 128 KiB read-ahead default independent of io_opt. */
+	q->backing_dev_info->ra_pages = VM_READAHEAD_PAGES;
 }
 EXPORT_SYMBOL(blk_queue_io_opt);
 

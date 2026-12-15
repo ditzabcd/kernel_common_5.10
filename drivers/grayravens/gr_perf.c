@@ -261,43 +261,13 @@ static struct input_handler gr_input_handler = {
 
 #if IS_ENABLED(CONFIG_GRAYRAVENS_RECLAIM_TUNE)
 /*
- * Return the first CPU of the policy with the highest maximum frequency, i.e.
- * a prime core on a DynamIQ cluster layout.
+ * Keep the daily swappiness default explicit.  kswapd stays under the
+ * scheduler's normal placement instead of being pinned to a prime CPU, so
+ * reclaim under pressure does not add heat and power on the big cluster.
  */
-static int gr_prime_cpu(void)
-{
-	unsigned int best_max = 0;
-	int cpu, best = 0;
-
-	for_each_possible_cpu(cpu) {
-		struct cpufreq_policy *policy = cpufreq_cpu_get(cpu);
-
-		if (!policy)
-			continue;
-		if (policy->cpuinfo.max_freq > best_max) {
-			best_max = policy->cpuinfo.max_freq;
-			best = cpumask_first(policy->related_cpus);
-		}
-		cpufreq_cpu_put(policy);
-	}
-
-	return best;
-}
-
 static void gr_tune_reclaim(void)
 {
-	int cpu = gr_prime_cpu();
-	int nid;
-
-	for_each_online_node(nid) {
-		struct task_struct *kswapd = NODE_DATA(nid)->kswapd;
-
-		if (!kswapd)
-			continue;
-		set_cpus_allowed_ptr(kswapd, cpumask_of(cpu));
-	}
-
-	vm_swappiness = 30;
+	vm_swappiness = 40;
 }
 #endif /* CONFIG_GRAYRAVENS_RECLAIM_TUNE */
 
