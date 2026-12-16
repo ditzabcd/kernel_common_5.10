@@ -595,15 +595,16 @@ struct mm_struct {
 #endif
 		struct work_struct async_put_work;
 
-#ifdef CONFIG_FUTEX
-		atomic64_t futex_unique_id;
-#endif
-
 #ifdef CONFIG_IOMMU_SUPPORT
 		u32 pasid;
 #endif
 
+#ifdef CONFIG_FUTEX
+		/* Keep the mm reuse fix within the existing GKI allocation. */
+		ANDROID_KABI_USE(1, atomic64_t futex_unique_id);
+#else
 		ANDROID_KABI_RESERVE(1);
+#endif
 	} __randomize_layout;
 
 	/*

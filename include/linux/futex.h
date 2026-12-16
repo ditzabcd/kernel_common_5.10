@@ -2,6 +2,7 @@
 #ifndef _LINUX_FUTEX_H
 #define _LINUX_FUTEX_H
 
+#include <linux/android_kabi.h>
 #include <linux/sched.h>
 #include <linux/ktime.h>
 
@@ -41,7 +42,8 @@ union futex_key {
 	struct {
 		union {
 			struct mm_struct *mm; /* for private */
-			u64 mm_seq; /* for FUT_OFF_MMSHARED */
+			_ANDROID_KABI_REPLACE(u64 __tmp,
+					      u64 mm_seq); /* for FUT_OFF_MMSHARED */
 		};
 		unsigned long address;
 		unsigned int offset;
