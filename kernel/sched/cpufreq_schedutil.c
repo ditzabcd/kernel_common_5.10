@@ -325,6 +325,7 @@ unsigned long schedutil_cpu_util(int cpu, unsigned long util_cfs,
 
 	return min(max, util);
 }
+EXPORT_SYMBOL_GPL(schedutil_cpu_util);
 
 unsigned long sched_cpu_util(int cpu, unsigned long max)
 {
