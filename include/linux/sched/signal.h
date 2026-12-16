@@ -120,9 +120,9 @@ struct signal_struct {
 	 * process will inherit a flag if they should look for a
 	 * child_subreaper process at exit.
 	 */
-	bool			is_child_subreaper;
-	bool			has_child_subreaper;
-	unsigned int		autoreap:1;
+	/* Serialize writes with sighand->siglock to avoid lost updates. */
+	unsigned int		is_child_subreaper:1;
+	unsigned int		has_child_subreaper:1;
 
 #ifdef CONFIG_POSIX_TIMERS
 
@@ -238,7 +238,8 @@ struct signal_struct {
 						 * permissions.
 						 */
 
-	ANDROID_KABI_RESERVE(1);
+	/* CLONE_AUTOREAP must not move the existing subreaper fields. */
+	ANDROID_KABI_USE(1, bool autoreap);
 	ANDROID_KABI_RESERVE(2);
 	ANDROID_KABI_RESERVE(3);
 	ANDROID_KABI_RESERVE(4);
